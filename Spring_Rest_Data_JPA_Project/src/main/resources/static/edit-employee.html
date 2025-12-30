@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Employee</title>
+
+    <!-- Bootstrap CSS -->
+    <link 
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" 
+      rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5 col-md-6">
+    <div class="card shadow p-4">
+        <h2 class="text-center mb-3">Edit Employee</h2>
+
+        <div class="form-group mb-3">
+            <label>Employee ID</label>
+            <input id="id" class="form-control" readonly>
+        </div>
+
+        <div class="form-group mb-3">
+            <label>Employee Name</label>
+            <input id="name" class="form-control">
+        </div>
+
+        <div class="form-group mb-3">
+            <label>Department No</label>
+            <input id="dept" class="form-control">
+        </div>
+
+        <div class="form-group mb-3">
+            <label>Salary</label>
+            <input id="salary" class="form-control">
+        </div>
+
+        <button class="btn btn-success w-100" onclick="updateEmployee()">Update Employee</button>
+        <button class="btn btn-secondary w-100 mt-3" onclick="window.location.href='view-employees.html'">Back</button>
+    </div>
+</div>
+
+<script>
+// Read ID from URL
+const urlParams = new URLSearchParams(window.location.search);
+const empId = urlParams.get('id');
+
+// Load employee details
+async function loadEmployee() {
+    const response = await fetch(`/emp/${empId}`);
+    const emp = await response.json();
+
+    document.getElementById("id").value = emp.empId;
+    document.getElementById("name").value = emp.empName;
+    document.getElementById("dept").value = emp.deptno;
+    document.getElementById("salary").value = emp.sal;
+}
+
+// Update employee
+async function updateEmployee() {
+    const updatedEmployee = {
+        empId: document.getElementById("id").value,
+        empName: document.getElementById("name").value,
+        deptno: parseInt(document.getElementById("dept").value),
+        sal: parseInt(document.getElementById("salary").value)
+    };
+
+    await fetch(`/empPut/${empId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedEmployee)
+    });
+
+    alert("Employee Updated Successfully!");
+    window.location.href = "view-employees.html";
+}
+
+document.addEventListener("DOMContentLoaded", loadEmployee);
+</script>
+
+</body>
+</html>
